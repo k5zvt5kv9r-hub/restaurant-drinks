@@ -177,8 +177,8 @@ window.DRINKS = [
     "image": "images/summer-breeze.JPG",
     "steps": [
       "Add crushed ice to the glass.",
-      "Add cranberry juice, lemon juice and ½ shot cherry syrup.",
-      "Add chopped summer berries, mint leaves and lime slices.",
+      "Add 1 cranberry juice, 1 lemon juice and ½ shot cherry syrup.",
+      "Add frozen summer berries, mint leaves and lime slices.",
       "Top up with soda water.",
       "Stir and garnish with berries."
     ],
@@ -189,7 +189,7 @@ window.DRINKS = [
     "category": "mocktails",
     "image": "images/virgin-strawberry-mojito.JPG",
     "steps": [
-      "Add mint leaves, chopped strawberries and a lime wedge to the glass.",
+      "Add mint leaves, freeze dried strawberries and a lime wedge to the glass.",
       "Add 2 shots strawberry syrup and 1 shot lemon juice.",
       "Add crushed ice.",
       "Top up with soda water.",
@@ -215,7 +215,7 @@ window.DRINKS = [
     "image": "images/tokyo-sunshine.JPG",
     "steps": [
       "Add 2 slices of peach and 1 pineapple ring.",
-      "Add 2 double measures of passion fruit juice.",
+      "Add 2 double shot of passion fruit juice.",
       "Blend with ice.",
       "Top up with bitter lemon."
     ],
