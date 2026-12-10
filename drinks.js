@@ -167,7 +167,9 @@ window.DRINKS = [
     "category": "mocktails",
     "image": "images/mt-fuji.JPG",
     "steps": [
-      ""
+      "Add aloe vera and ice cubes into glass",
+      "Add one scoop yuzu ice cream",
+      "Finish with dash of grenadine on top"
     ],
     "note": "Recipe instructions to be added."
   },
