@@ -75,10 +75,12 @@ function editRecipe(d) {
     const values = new FormData(form);
     const payload = {name:values.get("name").trim(), category:values.get("category"), image:values.get("image").trim(), steps:String(values.get("steps")).split("\n").map(s=>s.trim()).filter(Boolean), note:String(values.get("note")).trim(), updated_at:new Date().toISOString()};
     const action = d ? "Updated" : "Added";
+    const changedFields = d ? ["name", "category", "image", "steps", "note"].filter(key => JSON.stringify(d[key] ?? "") !== JSON.stringify(payload[key] ?? "")) : [];
     const result = d ? await db.from("recipes").update(payload).eq("id", d.id).select().single() : await db.from("recipes").insert(payload).select().single();
     if (result.error) return alert("Could not save recipe: " + result.error.message);
     const saved = normalise(result.data);
-    await addLog(saved, action, d ? "Recipe details updated" : "New recipe added");
+    const summary = d ? (changedFields.length ? "Changed: " + changedFields.join(", ") : "Saved without changing fields") : "New recipe created";
+    await addLog(saved, action, summary);
     selectedDrink = saved; await loadRecipes(); selectedDrink = saved; render();
   });
 }
