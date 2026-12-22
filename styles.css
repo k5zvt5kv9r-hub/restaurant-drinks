@@ -273,3 +273,26 @@ footer {
         font-size: 12px;
     }
 }
+
+
+/* Simple recipe editing additions */
+.footer-actions { display:flex; justify-content:center; gap:8px; margin-top:10px; }
+.footer-actions button, .action-button {
+  border:1px solid #718076; background:#e7d3b7; color:#26362d;
+  border-radius:999px; padding:9px 14px; cursor:pointer; font:inherit;
+}
+.editor { max-width:720px; margin:0 auto; }
+.editor h2 { font-family:Georgia,serif; font-weight:500; font-size:30px; }
+.editor form { display:grid; gap:15px; }
+.editor label { display:grid; gap:7px; font-size:14px; color:#34483b; }
+.editor input, .editor select, .editor textarea {
+  width:100%; border:1px solid #d8d4ca; border-radius:9px; padding:11px;
+  font:inherit; background:#fff; color:#25352d;
+}
+.editor textarea { resize:vertical; }
+.hint { color:#788078; font-size:12px; }
+.add-recipe { margin-top:18px; }
+.detail-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:20px; }
+.danger { background:#f2ded8; border-color:#d8aaa0; }
+.log-entry { display:grid; gap:4px; padding:13px 0; border-bottom:1px solid #e8e4dc; }
+.log-entry time { color:#788078; font-size:12px; }
