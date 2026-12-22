@@ -49,14 +49,39 @@ function render() {
 }
 function renderDetail() {
   const d = selectedDrink;
-  const categoryLabel = d.category === "cocktails" ? "Cocktails" : d.category === "mocktails" ? "Mocktails" : "Classic Cocktails";
   app.innerHTML = '<section class="detail"><button class="back" id="back">← Back to ' + esc(d.category) + '</button><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '">' +
     '<div class="detail-title"><h2>' + esc(d.name) + '</h2><span class="pill">' + (d.category === "cocktails" ? "Cocktail" : d.category === "mocktails" ? "Mocktail" : "Classic cocktail") + '</span></div>' +
-    '<h3>Preparation</h3>' + (d.steps.length ? '<ol class="steps">' + d.steps.map((s,i) => '<li><span class="num">' + (i+1) + '</span><span>' + esc(s) + '</span></li>').join("") + '</ol>' : '<p>Instructions have not been added yet.</p>') +
+    '<h3>Preparation</h3>' + (editingEnabled
+      ? '<p class="edit-hint">Tap the instructions and edit them directly. Keep each instruction on its own line.</p><textarea class="inline-recipe-editor" id="recipe-steps" aria-label="Recipe instructions" rows="' + Math.max(5, d.steps.length + 1) + '">' + esc(d.steps.join("\n")) + '</textarea><button class="action-button save-inline" id="save-steps">Save changes</button>'
+      : (d.steps.length ? '<ol class="steps">' + d.steps.map((s,i) => '<li><span class="num">' + (i+1) + '</span><span>' + esc(s) + '</span></li>').join("") + '</ol>' : '<p>Instructions have not been added yet.</p>')) +
     '<div class="note">' + esc(d.note || "Check the restaurant's approved recipe before service.") + '<br>Measurements: 1 = 1 shot, unless otherwise specified.</div>' +
-    (editingEnabled ? '<div class="detail-actions"><button class="action-button" id="edit-current">Edit recipe</button><button class="action-button danger" id="delete-current">Delete recipe</button></div>' : '') + '</section>';
+    (editingEnabled ? '<div class="detail-actions"><button class="action-button danger" id="delete-current">Delete recipe</button></div>' : '') + '</section>';
   document.getElementById("back").addEventListener("click", () => { selectedDrink = null; render(); });
-  document.getElementById("edit-current")?.addEventListener("click", () => editRecipe(d));
+  document.getElementById("save-steps")?.addEventListener("click", async () => {
+    const editor = document.getElementById("recipe-steps");
+    const button = document.getElementById("save-steps");
+    const steps = editor.value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (JSON.stringify(steps) === JSON.stringify(d.steps)) {
+      button.textContent = "No changes to save";
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Saving…";
+    try {
+      const {data, error} = await db.from("recipes").update({steps, updated_at:new Date().toISOString()}).eq("id", d.id).select().single();
+      if (error) throw error;
+      const saved = normalise(data);
+      const logError = await addLog(saved, "Updated", "Changed: preparation instructions");
+      if (logError) alert("The recipe was saved, but the change log could not be updated: " + logError);
+      await loadRecipes();
+      selectedDrink = recipes.find(recipe => recipe.id === saved.id) || saved;
+      render();
+    } catch (error) {
+      alert("Could not save recipe: " + (error.message || "Please try again."));
+      button.disabled = false;
+      button.textContent = "Save changes";
+    }
+  });
   document.getElementById("delete-current")?.addEventListener("click", () => deleteRecipe(d));
 }
 function editRecipe(d) {

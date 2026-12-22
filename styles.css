@@ -296,3 +296,15 @@ footer {
 .danger { background:#f2ded8; border-color:#d8aaa0; }
 .log-entry { display:grid; gap:4px; padding:13px 0; border-bottom:1px solid #e8e4dc; }
 .log-entry time { color:#788078; font-size:12px; }
+
+
+/* Inline preparation editing */
+.edit-hint { color:#788078; font-size:13px; margin:-4px 0 10px; }
+.inline-recipe-editor {
+  display:block; width:100%; min-height:220px; padding:16px;
+  border:1px solid #d8d4ca; border-radius:12px; background:#fff;
+  color:#25352d; font:inherit; line-height:1.7; resize:vertical;
+  box-shadow:0 1px 3px rgba(37,53,45,.05);
+}
+.inline-recipe-editor:focus { outline:2px solid #9aaf9d; outline-offset:2px; }
+.save-inline { margin-top:14px; min-width:150px; }
