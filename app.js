@@ -49,6 +49,7 @@ function render() {
 }
 function renderDetail() {
   const d = selectedDrink;
+  const categoryLabel = d.category === "cocktails" ? "Cocktails" : d.category === "mocktails" ? "Mocktails" : "Classic Cocktails";
   app.innerHTML = '<section class="detail"><button class="back" id="back">← Back to ' + esc(d.category) + '</button><img src="' + esc(d.image) + '" alt="' + esc(d.name) + '">' +
     '<div class="detail-title"><h2>' + esc(d.name) + '</h2><span class="pill">' + (d.category === "cocktails" ? "Cocktail" : d.category === "mocktails" ? "Mocktail" : "Classic cocktail") + '</span></div>' +
     '<h3>Preparation</h3>' + (d.steps.length ? '<ol class="steps">' + d.steps.map((s,i) => '<li><span class="num">' + (i+1) + '</span><span>' + esc(s) + '</span></li>').join("") + '</ol>' : '<p>Instructions have not been added yet.</p>') +
@@ -76,23 +77,40 @@ function editRecipe(d) {
     const payload = {name:values.get("name").trim(), category:values.get("category"), image:values.get("image").trim(), steps:String(values.get("steps")).split("\n").map(s=>s.trim()).filter(Boolean), note:String(values.get("note")).trim(), updated_at:new Date().toISOString()};
     const action = d ? "Updated" : "Added";
     const changedFields = d ? ["name", "category", "image", "steps", "note"].filter(key => JSON.stringify(d[key] ?? "") !== JSON.stringify(payload[key] ?? "")) : [];
-    const result = d ? await db.from("recipes").update(payload).eq("id", d.id).select().single() : await db.from("recipes").insert(payload).select().single();
-    if (result.error) return alert("Could not save recipe: " + result.error.message);
-    const saved = normalise(result.data);
-    const summary = d ? (changedFields.length ? "Changed: " + changedFields.join(", ") : "Saved without changing fields") : "New recipe created";
-    await addLog(saved, action, summary);
-    selectedDrink = saved; await loadRecipes(); selectedDrink = saved; render();
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    submit.textContent = "Saving…";
+    try {
+      const result = d ? await db.from("recipes").update(payload).eq("id", d.id).select().single() : await db.from("recipes").insert(payload).select().single();
+      if (result.error) throw result.error;
+      const saved = normalise(result.data);
+      const summary = d ? (changedFields.length ? "Changed: " + changedFields.join(", ") : "Saved without changing fields") : "New recipe created";
+      const logError = await addLog(saved, action, summary);
+      if (logError) alert("The recipe was saved, but the change log could not be updated: " + logError);
+      await loadRecipes();
+      selectedDrink = recipes.find(recipe => recipe.id === saved.id) || saved;
+      render();
+    } catch (error) {
+      alert("Could not save recipe: " + (error.message || "Please try again."));
+      submit.disabled = false;
+      submit.textContent = "Save recipe";
+    }
   });
 }
 async function addLog(d, action, summary) {
   const {error} = await db.from("change_log").insert({recipe_id:d.id, recipe_name:d.name, action, summary});
-  if (error) console.error("Change log error:", error.message);
+  if (error) {
+    console.error("Change log error:", error.message);
+    return error.message;
+  }
+  return null;
 }
 async function deleteRecipe(d) {
   if (!confirm('Delete "' + d.name + '"?')) return;
   const {error} = await db.from("recipes").delete().eq("id", d.id);
   if (error) return alert("Could not delete recipe: " + error.message);
-  await db.from("change_log").insert({recipe_id:null, recipe_name:d.name, action:"Deleted", summary:"Recipe deleted"});
+  const {error:logError} = await db.from("change_log").insert({recipe_id:null, recipe_name:d.name, action:"Deleted", summary:"Recipe deleted"});
+  if (logError) alert("The recipe was deleted, but the change log could not be updated: " + logError.message);
   selectedDrink = null; await loadRecipes();
 }
 async function renderLog() {
@@ -101,7 +119,7 @@ async function renderLog() {
   const {data, error} = await db.from("change_log").select("*").order("created_at", {ascending:false}).limit(100);
   const list = document.getElementById("log-list");
   if (error) { list.textContent = "Could not load change log: " + error.message; return; }
-  list.innerHTML = data.length ? data.map(x => '<article class="log-entry"><strong>' + esc(x.recipe_name) + '</strong><span>' + esc(x.action) + ' — ' + esc(x.summary) + '</span><time>' + new Date(x.created_at).toLocaleString() + '</time></article>').join("") : '<p>No changes recorded yet.</p>';
+  list.innerHTML = data.length ? data.map(x => '<article class="log-entry"><strong>' + esc(x.recipe_name) + '</strong><span>' + esc(x.action) + ' — ' + esc(x.summary) + '</span><time>' + (Number.isNaN(Date.parse(x.created_at)) ? "" : new Date(x.created_at).toLocaleString()) + '</time></article>').join("") : '<p>No changes recorded yet.</p>';
 }
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {activeTab=b.dataset.tab; selectedDrink=null; showingLog=false; render();}));
 document.getElementById("edit-toggle").addEventListener("click", () => {
